@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Vishal Polyboards — Management System</title>
+<style>
+:root{
+  --bg:#F0F4FF;
+  --white:#FFFFFF;
+  --sidebar:#1A1463;
+  --sidebar-d:#120F4A;
+  --accent:#5B4FE8;
+  --accent2:#FF6B35;
+  --accent3:#00C9A7;
+  --accent4:#FFB800;
+  --accent5:#E8305B;
+  --line:#E2E8F0;
+  --text:#1E293B;
+  --muted:#64748B;
+  --font:'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--white);color:var(--text);width:100%;font-size:13px;transition:border .2s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,79,232,.12)}
+label{font-size:.75rem;font-weight:700;display:block;margin-bottom:5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.btn{background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:.84rem;transition:.2s}
+.btn:hover{background:#4840c0;transform:translateY(-1px)}
+.btn-orange{background:var(--accent2)}.btn-orange:hover{background:#e05520}
+.btn-green{background:var(--accent3);color:#fff}.btn-green:hover{background:#00a88d}
+.btn-ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn-ghost:hover{background:var(--accent);color:#fff}
+.btn-danger{background:var(--accent5);color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:.76rem;font-weight:700}
+.btn-sm{padding:6px 12px;font-size:.78rem}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:linear-gradient(135deg,#1A1463 0%,#5B4FE8 50%,#FF6B35 100%)}
+.login-card{background:var(--white);padding:40px 36px;border-radius:20px;width:340px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.login-card .logo{font-size:2rem;text-align:center;margin-bottom:6px}
+.login-card h1{font-size:1.4rem;font-weight:800;text-align:center;margin-bottom:4px;color:var(--sidebar)}
+.login-card p{font-size:.82rem;color:var(--muted);text-align:center;margin-bottom:22px}
+.login-card .err{color:var(--accent5);font-size:.8rem;margin-top:8px;display:none;text-align:center}
+.login-brand{color:rgba(255,255,255,.7);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+
+/* SHELL */
+#app{display:none;min-height:100vh}
+.shell{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--sidebar);color:#fff;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar .brand{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand-logo{font-size:1.5rem;margin-bottom:4px}
+.brand-name{font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+.brand-sub{font-size:.68rem;color:rgba(255,255,255,.5);margin-top:2px}
+.tabs{flex:1;padding:10px 10px;overflow-y:auto}
+.tab-section{font-size:.62rem;font-weight:800;letter-spacing:.1em;color:rgba(255,255,255,.35);padding:14px 10px 4px;text-transform:uppercase}
+.tab-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;color:rgba(255,255,255,.65);padding:9px 12px;font-size:.84rem;font-weight:600;border-radius:8px;margin-bottom:2px;transition:.15s}
+.tab-btn .icon{font-size:1rem;width:20px;text-align:center}
+.tab-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.tab-btn.active{background:linear-gradient(90deg,var(--accent2),#ff8c5a);color:#fff;box-shadow:0 4px 14px rgba(255,107,53,.35)}
+.sidebar-foot{padding:14px;border-top:1px solid rgba(255,255,255,.1)}
+.sidebar-foot button{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:9px;border-radius:8px;font-size:.8rem;font-weight:600}
+.sidebar-foot button:hover{background:rgba(255,255,255,.15)}
+.est-badge{background:rgba(255,184,0,.15);border:1px solid rgba(255,184,0,.3);color:var(--accent4);font-size:.7rem;padding:3px 8px;border-radius:12px;margin-top:6px;display:inline-block;font-weight:700}
+
+/* MAIN */
+.main{flex:1;padding:28px 32px;overflow-y:auto}
+.page{display:none}
+.page.active{display:block}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-header h2{font-size:1.6rem;font-weight:800;color:var(--text)}
+.page-header .sub{font-size:.84rem;color:var(--muted);margin-top:3px}
+.breadcrumb{font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+
+/* STAT CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat{background:var(--white);border-radius:14px;padding:18px 18px 14px;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.stat.s1::before{background:linear-gradient(90deg,var(--accent),#8b7ff5)}
+.stat.s2::before{background:linear-gradient(90deg,var(--accent3),#00a88d)}
+.stat.s3::before{background:linear-gradient(90deg,var(--accent2),#ff9966)}
+.stat.s4::before{background:linear-gradient(90deg,var(--accent5),#ff6688)}
+.stat.s5::before{background:linear-gradient(90deg,var(--accent4),#ffd060)}
+.stat.s6::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.stat .icon{font-size:1.6rem;margin-bottom:6px}
+.stat .n{font-size:1.5rem;font-weight:800;color:var(--text);line-height:1.1}
+.stat .l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+
+/* PANELS */
+.panel{background:var(--white);border-radius:14px;padding:22px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.panel-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.panel-header h3{font-size:1rem;font-weight:800;color:var(--text)}
+.panel-header .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot-blue{background:var(--accent)}
+.dot-orange{background:var(--accent2)}
+.dot-green{background:var(--accent3)}
+.dot-yellow{background:var(--accent4)}
+.dot-red{background:var(--accent5)}
+
+/* FORMS */
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.grid-form .full{grid-column:1/-1}
+.form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.form-row>*{flex:1;min-width:140px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{text-align:left;padding:10px 12px;background:#F8FAFF;color:var(--muted);font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F8FAFF}
+.right{text-align:right}
+.muted-cell{color:var(--muted);font-style:italic}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;display:inline-block}
+.pill.paid{background:#DCFCE7;color:#166534}.pill.paid::before{background:#22c55e}
+.pill.due{background:#FEE2E2;color:#991B1B}.pill.due::before{background:#ef4444}
+.pill.partial{background:#FEF9C3;color:#854D0E}.pill.partial::before{background:#eab308}
+.pill.low{background:#FEE2E2;color:#991B1B}.pill.low::before{background:#ef4444}
+.pill.ok{background:#DCFCE7;color:#166534}.pill.ok::before{background:#22c55e}
+
+/* TOOLBAR */
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input,.toolbar select{width:auto;min-width:130px}
+.search-bar{position:relative}
+.search-bar input{padding-left:34px}
+.search-bar::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--sidebar);color:#fff;padding:13px 20px;border-radius:10px;font-size:.86rem;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translateY(0)}
+
+/* DIVIDER */
+.section-divider{height:1px;background:var(--line);margin:20px 0}
+
+/* AMOUNT BOX */
+.amount-display{background:linear-gradient(135deg,#1A1463,#5B4FE8);color:#fff;border-radius:12px;padding:16px 20px;display:inline-flex;flex-direction:column;min-width:160px}
+.amount-display .ad-label{font-size:.7rem;opacity:.7;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.amount-display .ad-value{font-size:1.4rem;font-weight:800}
+
+/* PAYMENT TRACK */
+.pay-track{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.pay-box{border-radius:10px;padding:12px 14px}
+.pay-box.total{background:#EEF2FF}.pay-box.received{background:#DCFCE7}.pay-box.balance{background:#FEE2E2}
+.pay-box .pb-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.pay-box.total .pb-label{color:var(--accent)}
+.pay-box.received .pb-label{color:#166534}
+.pay-box.balance .pb-label{color:#991B1B}
+.pay-box .pb-val{font-size:1.1rem;font-weight:800}
+
+/* PRODUCT CHIPS */
+.product-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer;transition:.15s}
+.chip:hover,.chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* RESPONSIVE */
+@media(max-width:860px){
+  .shell{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto}
+  .tabs{display:flex;flex-direction:row;padding:6px;overflow-x:auto}
+  .tab-section{display:none}
+  .tab-btn{white-space:nowrap;min-width:auto}
+  .main{padding:16px}
+  .pay-track{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="logo">🏭</div>
+    <h1 id="login-title">Set up access</h1>
+    <p id="login-sub">Create a password to protect your company data. Stored only on this device.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Enter password…"/>
+    <div style="height:12px"></div>
+    <button class="btn" style="width:100%" id="login-btn">Create password &amp; continue</button>
+    <div class="err" id="login-err">❌ Incorrect password. Try again.</div>
+  </div>
+  <div class="login-brand">Vishal Polyboards · Management System v2</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">🏭</div>
+      <div class="brand-name">Vishal Polyboards</div>
+      <div class="brand-sub">Management System</div>
+      <div class="est-badge">Est. 2009 · 15 Years</div>
+    </div>
+    <nav class="tabs">
+      <div class="tab-section">Overview</div>
+      <button class="tab-btn active" data-tab="dashboard"><span class="icon">📊</span>Dashboard</button>
+      <div class="tab-section">People</div>
+      <button class="tab-btn" data-tab="employees"><span class="icon">👷</span>Employees</button>
+      <button class="tab-btn" data-tab="attendance"><span class="icon">🗓️</span>Attendance & Payroll</button>
+      <div class="tab-section">Operations</div>
+      <button class="tab-btn" data-tab="production"><span class="icon">⚙️</span>Daily Production</button>
+      <button class="tab-btn" data-tab="materials"><span class="icon">📦</span>Raw Materials</button>
+      <button class="tab-btn" data-tab="purchases"><span class="icon">🧾</span>Purchase Bills</button>
+      <div class="tab-section">Sales</div>
+      <button class="tab-btn" data-tab="customers"><span class="icon">🤝</span>Customers</button>
+      <button class="tab-btn" data-tab="billing"><span class="icon">💰</span>Billing / Sales</button>
+      <button class="tab-btn" data-tab="payments"><span class="icon">💳</span>Customer Payments</button>
+      <div class="tab-section">Admin</div>
+      <button class="tab-btn" data-tab="reports"><span class="icon">📈</span>Reports</button>
+      <button class="tab-btn" data-tab="settings"><span class="icon">⚙️</span>Settings & Backup</button>
+    </nav>
+    <div class="sidebar-foot">
+      <button id="lock-btn">🔒 Lock System</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Overview</div>
+          <h2>Dashboard</h2>
+          <div class="sub" id="today-date"></div>
+        </div>
+      </div>
+      <div class="cards" id="dash-cards"></div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Recent Activity</h3></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>Activity</th><th>Detail</th></tr></thead>
+          <tbody id="dash-recent"></tbody></table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-red"></div><h3>Pending Customer Dues</h3></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Customer</th><th>Invoice Date</th><th>Product</th><th class="right">Total Bill</th><th class="right">Paid</th><th class="right">Balance Due</th></tr></thead>
+          <tbody id="dash-dues"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPLOYEES -->
+    <div class="page" id="page-employees">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">People</div>
+          <h2>Employees</h2>
+          <div class="sub">Manage worker records, roles, and hourly wages.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Add New Employee</h3></div>
+        <form id="form-employee" class="grid-form">
+          <div><label>Full Name *</label><input name="name" required placeholder="e.g. Rajan Kumar"></div>
+          <div><label>Phone Number</label><input name="phone" placeholder="10-digit mobile"></div>
+          <div><label>Role / Designation</label><input name="role" placeholder="e.g. Machine Operator"></div>
+          <div><label>Hourly Rate (₹) *</label><input name="rate" type="number" step="0.01" required placeholder="e.g. 80"></div>
+          <div class="full"><label>Address</label><input name="address" placeholder="Full address"></div>
+          <div><button class="btn" type="submit">➕ Add Employee</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-orange"></div><h3>All Employees</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th class="right">Hourly Rate</th><th>Address</th><th></th></tr></thead>
+          <tbody id="employees-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="page" id="page-attendance">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">People</div>
+          <h2>Attendance &amp; Payroll</h2>
+          <div class="sub">Log daily hours. Payroll is auto-calculated as Hours × Rate.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Log Today's Hours</h3></div>
+        <form id="form-attendance" class="grid-form">
+          <div><label>Employee *</label><select name="empId" id="att-emp" required><option value="">Select employee…</option></select></div>
+          <div><label>Date *</label><input name="date" type="date" required></div>
+          <div><label>Hours Worked *</label><input name="hours" type="number" step="0.25" min="0" required placeholder="e.g. 8"></div>
+          <div><label>Status</label><select name="status"><option value="present">Present</option><option value="half">Half Day</option><option value="absent">Absent</option></select></div>
+          <div class="full"><label>Note (optional)</label><input name="note" placeholder="any remark"></div>
+          <div><button class="btn btn-green" type="submit">✔ Log Hours</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-yellow"></div><h3>Payroll Summary</h3></div>
+        <div class="toolbar">
+          <span style="font-size:.82rem;color:var(--muted)">Filter by date range:</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div><label style="margin-bottom:3px">From</label><input type="date" id="pay-from"></div>
+            <div><label style="margin-bottom:3px">To</label><input type="date" id="pay-to"></div>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Employee</th><th>Role</th><th class="right">Total Hours</th><th class="right">Rate/hr</th><th class="right">Total Pay Due</th></tr></thead>
+          <tbody id="payroll-table"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-green"></div><h3>Attendance Log</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Employee</th><th>Status</th><th class="right">Hours</th><th class="right">Pay</th><th>Note</th><th></th></tr></thead>
+          <tbody id="attendance-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTION -->
+    <div class="page" id="page-production">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Operations</div>
+          <h2>Daily Production</h2>
+          <div class="sub">Record output for each board type every day.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Add Production Entry</h3></div>
+        <div style="margin-bottom:10px">
+          <label>Quick Select Product</label>
+          <div class="product-chips" id="prod-chips">
+            <div class="chip" data-val="Grey Board">Grey Board</div>
+            <div class="chip" data-val="Duplex Board">Duplex Board</div>
+            <div class="chip" data-val="White Back Board">White Back Board</div>
+            <div class="chip" data-val="Kraft Board">Kraft Board</div>
+            <div class="chip" data-val="Chip Board">Chip Board</div>
+            <div class="chip" data-val="Laminated Board">Laminated Board</div>
+          </div>
+        </div>
+        <form id="form-production" class="grid-form">
+          <div><label>Date *</label><input name="date" type="date" required></div>
+          <div><label>Board / Product *</label><input name="product" id="prod-name" required placeholder="or type product name"></div>
+          <div><label>Quantity *</label><input name="qty" type="number" step="0.01" required placeholder="0"></div>
+          <div><label>Unit</label><select name="unit"><option>kg</option><option>tonnes</option><option>sheets</option><option>rolls</option><option>bundles</option></select></div>
+          <div><label>Shift</label><select name="shift"><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="night">Night</option><option value="full">Full Day</option></select></div>
+          <div class="full"><label>Note</label><input name="note" placeholder="machine no., batch, remark…"></div>
+          <div><button class="btn btn-orange" type="submit">➕ Add Entry</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-green"></div><h3>Production Log</h3></div>
+        <div class="toolbar">
+          <div class="search-bar"><input type="text" id="prod-search" placeholder="Search product…"></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Product</th><th>Shift</th><th class="right">Qty</th><th>Unit</th><th>Note</th><th></th></tr></thead>
+          <tbody id="production-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- MATERIALS -->
+    <div class="page" id="page-materials">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Operations</div>
+          <h2>Raw Materials</h2>
+          <div class="sub">Track stock levels. Stock increases when a purchase bill is recorded.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Add Raw Material</h3></div>
+        <form id="form-material" class="grid-form">
+          <div><label>Material Name *</label><input name="name" required placeholder="e.g. Waste Paper"></div>
+          <div><label>Unit</label><select name="unit"><option>kg</option><option>tonnes</option><option>bundles</option><option>litres</option><option>pieces</option></select></div>
+          <div><label>Opening Stock</label><input name="stock" type="number" step="0.01" value="0"></div>
+          <div><label>Reorder Level (alert below)</label><input name="reorder" type="number" step="0.01" value="0"></div>
+          <div><label>Approx. Cost / Unit (₹)</label><input name="costpu" type="number" step="0.01" value="0"></div>
+          <div><button class="btn" type="submit">➕ Add Material</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-orange"></div><h3>Inventory</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Material</th><th class="right">Stock</th><th>Unit</th><th class="right">Est. Value</th><th>Status</th><th></th></tr></thead>
+          <tbody id="materials-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PURCHASES -->
+    <div class="page" id="page-purchases">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Operations</div>
+          <h2>Purchase Bills</h2>
+          <div class="sub">Record raw material purchases. Stock auto-updates. Track what's owed to suppliers.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Add Purchase Bill</h3></div>
+        <form id="form-purchase" class="grid-form">
+          <div><label>Bill Date *</label><input name="date" type="date" required></div>
+          <div><label>Supplier Name *</label><input name="supplier" required placeholder="Supplier / party name"></div>
+          <div><label>Invoice / Bill No.</label><input name="billno" placeholder="e.g. INV-2024-001"></div>
+          <div><label>Material *</label><select name="materialId" id="pur-mat" required><option value="">Select material…</option></select></div>
+          <div><label>Quantity *</label><input name="qty" type="number" step="0.01" required placeholder="0"></div>
+          <div><label>Rate (₹/unit) *</label><input name="rate" type="number" step="0.01" required placeholder="0"></div>
+          <div><label>Payment Status</label><select name="paid"><option value="due">Due (Credit)</option><option value="paid">Paid (Cash/Bank)</option></select></div>
+          <div class="full"><label>Note</label><input name="note" placeholder="transport, quality, remark…"></div>
+          <div><button class="btn btn-orange" type="submit">➕ Add Bill</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-green"></div><h3>Purchase History</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Supplier</th><th>Bill No.</th><th>Material</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody id="purchases-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Sales</div>
+          <h2>Customers</h2>
+          <div class="sub">Manage customer master data.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Add Customer</h3></div>
+        <form id="form-customer" class="grid-form">
+          <div><label>Customer / Company Name *</label><input name="name" required placeholder="Name or company"></div>
+          <div><label>Phone Number</label><input name="phone" placeholder="Mobile / office"></div>
+          <div><label>GST Number</label><input name="gst" placeholder="GSTIN (optional)"></div>
+          <div class="full"><label>Address</label><input name="address" placeholder="Full delivery / office address"></div>
+          <div><label>Credit Limit (₹)</label><input name="credit" type="number" step="0.01" value="0" placeholder="0 = no limit"></div>
+          <div><button class="btn" type="submit">➕ Add Customer</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-orange"></div><h3>All Customers</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>Phone</th><th>GST</th><th>Address</th><th class="right">Credit Limit</th><th class="right">Total Billed</th><th class="right">Balance Due</th><th></th></tr></thead>
+          <tbody id="customers-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="page-billing">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Sales</div>
+          <h2>Billing / Sales Invoices</h2>
+          <div class="sub">Create invoices for 6 product varieties. Track amount billed vs amount due.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>New Invoice</h3></div>
+        <div style="margin-bottom:12px">
+          <label>Quick Select Product</label>
+          <div class="product-chips" id="inv-chips">
+            <div class="chip" data-val="Grey Board">Grey Board</div>
+            <div class="chip" data-val="Duplex Board">Duplex Board</div>
+            <div class="chip" data-val="White Back Board">White Back Board</div>
+            <div class="chip" data-val="Kraft Board">Kraft Board</div>
+            <div class="chip" data-val="Chip Board">Chip Board</div>
+            <div class="chip" data-val="Laminated Board">Laminated Board</div>
+          </div>
+        </div>
+        <form id="form-invoice" class="grid-form">
+          <div><label>Invoice Date *</label><input name="date" type="date" required></div>
+          <div><label>Invoice No.</label><input name="invno" placeholder="e.g. VP-2024-001"></div>
+          <div><label>Customer *</label><select name="customerId" id="inv-cust" required><option value="">Select customer…</option></select></div>
+          <div><label>Product *</label><input name="product" id="inv-product" required placeholder="Board type"></div>
+          <div><label>Quantity *</label><input name="qty" type="number" step="0.01" required placeholder="0"></div>
+          <div><label>Unit</label><select name="unit"><option>kg</option><option>tonnes</option><option>sheets</option><option>bundles</option></select></div>
+          <div><label>Rate (₹/unit) *</label><input name="rate" type="number" step="0.01" required placeholder="0"></div>
+          <div><label>Transport / Extra (₹)</label><input name="extra" type="number" step="0.01" value="0"></div>
+          <div class="full"><label>Note / Remarks</label><input name="note" placeholder="delivery terms, special instructions…"></div>
+          <div><button class="btn" type="submit">🧾 Create Invoice</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-orange"></div><h3>All Invoices</h3></div>
+        <div class="toolbar">
+          <div class="search-bar"><input type="text" id="inv-search" placeholder="Search customer / product…"></div>
+          <select id="inv-filter"><option value="">All Status</option><option value="due">Due</option><option value="partial">Partial</option><option value="paid">Paid</option></select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Inv. No.</th><th>Customer</th><th>Product</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Bill Amount</th><th class="right">Amount Paid</th><th class="right">Balance Due</th><th>Status</th><th></th></tr></thead>
+          <tbody id="invoices-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER PAYMENTS -->
+    <div class="page" id="page-payments">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Sales</div>
+          <h2>Customer Payments</h2>
+          <div class="sub">Record money received from customers against their invoices.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-green"></div><h3>Record Payment Received</h3></div>
+        <form id="form-payment" class="grid-form">
+          <div><label>Payment Date *</label><input name="date" type="date" required></div>
+          <div><label>Customer *</label><select name="customerId" id="pay-cust" required><option value="">Select customer…</option></select></div>
+          <div><label>Against Invoice</label><select name="invoiceId" id="pay-inv"><option value="">General / Advance</option></select></div>
+          <div><label>Amount Received (₹) *</label><input name="amount" type="number" step="0.01" required placeholder="0"></div>
+          <div><label>Payment Mode</label><select name="mode"><option value="cash">Cash</option><option value="upi">UPI / GPay</option><option value="bank">Bank Transfer</option><option value="cheque">Cheque</option></select></div>
+          <div><label>Reference / UTR No.</label><input name="ref" placeholder="transaction reference"></div>
+          <div class="full"><label>Note</label><input name="note" placeholder="remark…"></div>
+          <div><button class="btn btn-green" type="submit">✔ Record Payment</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-red"></div><h3>Customer Dues Overview</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Customer</th><th class="right">Total Billed</th><th class="right">Total Received</th><th class="right">Balance Due</th><th>Status</th></tr></thead>
+          <tbody id="dues-table"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Payment History</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th>Mode</th><th class="right">Amount</th><th>Reference</th><th>Note</th><th></th></tr></thead>
+          <tbody id="payments-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Admin</div>
+          <h2>Reports</h2>
+          <div class="sub">Monthly and annual summary of sales, purchases, production and payroll.</div>
+        </div>
+        <select id="report-year" style="width:auto;min-width:100px"></select>
+      </div>
+      <div class="cards" id="report-cards"></div>
+      <div class="panel">
+        <div class="panel-header"><div class="dot dot-blue"></div><h3>Month-by-Month Summary</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Month</th><th class="right">Production</th><th class="right">Sales (₹)</th><th class="right">Collected (₹)</th><th class="right">Purchases (₹)</th><th class="right">Payroll (₹)</th><th class="right">Net (₹)</th></tr></thead>
+          <tbody id="report-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Admin</div>
+          <h2>Settings &amp; Backup</h2>
+          <div class="sub">Protect and back up your company data regularly.</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+        <div class="panel">
+          <div class="panel-header"><div class="dot dot-green"></div><h3>📥 Backup Data</h3></div>
+          <p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">All data is stored in this browser. Download a backup file regularly. Clearing browser data will erase everything.</p>
+          <button class="btn btn-green" id="export-btn">⬇ Download Backup (.json)</button>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="dot dot-orange"></div><h3>📤 Restore Data</h3></div>
+          <p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">Upload a previously downloaded backup file to restore all records.</p>
+          <input type="file" id="import-file" accept=".json" style="margin-bottom:10px">
+          <button class="btn btn-ghost btn" id="import-btn">⬆ Restore from File</button>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="dot dot-red"></div><h3>🔐 Change Password</h3></div>
+          <p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">Update your login password. You'll need to re-enter it next time.</p>
+          <label>New Password</label>
+          <input id="new-pw" type="password" placeholder="Enter new password" style="margin-bottom:10px">
+          <button class="btn" id="change-pw-btn">Update Password</button>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="dot dot-blue"></div><h3>🏭 Company Info</h3></div>
+          <div style="font-size:.84rem;line-height:1.8;color:var(--muted)">
+            <strong style="color:var(--text)">Vishal Polyboards</strong><br>
+            Established: 2009 (15 years)<br>
+            System Version: v2.0<br>
+            Products: Grey Board, Duplex Board, White Back Board, Kraft Board, Chip Board, Laminated Board
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+/* ====== STORAGE ====== */
+const DB = {
+  get(key, def){ try{ const v=localStorage.getItem('vp_'+key); return v?JSON.parse(v):(def??[]); }catch(e){ return def??[]; } },
+  set(key,val){ localStorage.setItem('vp_'+key, JSON.stringify(val)); }
+};
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const inr = n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const toast = msg=>{ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); };
+const todayISO = ()=>new Date().toISOString().slice(0,10);
+
+/* ====== AUTH ====== */
+const loginScreen=document.getElementById('login-screen'), appEl=document.getElementById('app');
+function initAuth(){
+  const hasPw=!!localStorage.getItem('vp_auth');
+  document.getElementById('login-title').textContent=hasPw?'Welcome Back':'Set Up Access';
+  document.getElementById('login-sub').textContent=hasPw?'Enter your password to open the management system.':'Create a password to protect your company data. Stored only on this device.';
+  document.getElementById('login-btn').textContent=hasPw?'🔓 Unlock':'Create Password & Continue';
+}
+initAuth();
+document.getElementById('login-btn').addEventListener('click',()=>{
+  const pw=document.getElementById('pw').value, stored=localStorage.getItem('vp_auth');
+  if(!pw) return;
+  if(!stored){ localStorage.setItem('vp_auth',pw); openApp(); }
+  else if(pw===stored){ openApp(); }
+  else { document.getElementById('login-err').style.display='block'; }
+});
+document.getElementById('pw').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('login-btn').click(); });
+document.getElementById('lock-btn').addEventListener('click',()=>{ appEl.style.display='none'; loginScreen.style.display='flex'; document.getElementById('pw').value=''; initAuth(); });
+function openApp(){
+  loginScreen.style.display='none'; appEl.style.display='block';
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  renderAll();
+}
+
+/* ====== TABS ====== */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-'+btn.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+/* ====== PRODUCT CHIPS ====== */
+function initChips(chipsId, inputId){
+  document.querySelectorAll('#'+chipsId+' .chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      document.querySelectorAll('#'+chipsId+' .chip').forEach(c=>c.classList.remove('sel'));
+      chip.classList.add('sel');
+      document.getElementById(inputId).value=chip.dataset.val;
+    });
+  });
+}
+initChips('prod-chips','prod-name');
+initChips('inv-chips','inv-product');
+
+/* ====== EMPLOYEES ====== */
+document.getElementById('form-employee').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  const list=DB.get('employees');
+  list.push({id:uid(),name:d.name,phone:d.phone,role:d.role,rate:parseFloat(d.rate)||0,address:d.address});
+  DB.set('employees',list); f.reset(); toast('✅ Employee added'); renderAll();
+});
+function renderEmployees(){
+  const list=DB.get('employees');
+  document.getElementById('employees-table').innerHTML=list.map(e=>`
+    <tr><td><strong>${e.name}</strong></td><td>${e.role||'-'}</td><td>${e.phone||'-'}</td>
+    <td class="right"><strong>${inr(e.rate)}</strong>/hr</td><td style="max-width:200px;font-size:.82rem">${e.address||'-'}</td>
+    <td><button class="btn-danger" onclick="delItem('employees','${e.id}')">Remove</button></td></tr>`)
+    .join('')||`<tr><td colspan="6" class="muted-cell">No employees yet.</td></tr>`;
+  const sel=document.getElementById('att-emp');
+  sel.innerHTML='<option value="">Select employee…</option>'+list.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+}
+
+/* ====== ATTENDANCE ====== */
+document.getElementById('form-attendance').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  if(!d.empId) return toast('Pick an employee');
+  const list=DB.get('attendance');
+  list.push({id:uid(),empId:d.empId,date:d.date,hours:parseFloat(d.hours)||0,status:d.status,note:d.note});
+  DB.set('attendance',list); f.reset(); toast('✅ Hours logged'); renderAll();
+});
+function renderAttendance(){
+  const emps=DB.get('employees'), att=DB.get('attendance');
+  const empMap=Object.fromEntries(emps.map(e=>[e.id,e]));
+  const sorted=[...att].sort((a,b)=>b.date.localeCompare(a.date));
+  const statusBadge={present:'<span class="pill ok">Present</span>',half:'<span class="pill partial">Half Day</span>',absent:'<span class="pill due">Absent</span>'};
+  document.getElementById('attendance-table').innerHTML=sorted.map(a=>{
+    const emp=empMap[a.empId], pay=emp?a.hours*emp.rate:0;
+    return `<tr><td>${a.date}</td><td>${emp?emp.name:'(removed)'}</td><td>${statusBadge[a.status]||'-'}</td>
+      <td class="right">${a.hours}</td><td class="right"><strong>${inr(pay)}</strong></td><td>${a.note||'-'}</td>
+      <td><button class="btn-danger" onclick="delItem('attendance','${a.id}')">Remove</button></td></tr>`;
+  }).join('')||`<tr><td colspan="7" class="muted-cell">No attendance logged yet.</td></tr>`;
+  const from=document.getElementById('pay-from').value, to=document.getElementById('pay-to').value;
+  const totals={};
+  att.filter(a=>(!from||a.date>=from)&&(!to||a.date<=to)).forEach(a=>{ totals[a.empId]=(totals[a.empId]||0)+a.hours; });
+  document.getElementById('payroll-table').innerHTML=Object.entries(totals).map(([empId,hours])=>{
+    const emp=empMap[empId]; if(!emp) return '';
+    return `<tr><td><strong>${emp.name}</strong></td><td>${emp.role||'-'}</td><td class="right">${hours}</td><td class="right">${inr(emp.rate)}</td><td class="right"><strong style="color:var(--accent)">${inr(hours*emp.rate)}</strong></td></tr>`;
+  }).join('')||`<tr><td colspan="5" class="muted-cell">No data in this range.</td></tr>`;
+}
+document.getElementById('pay-from').addEventListener('change',renderAttendance);
+document.getElementById('pay-to').addEventListener('change',renderAttendance);
+
+/* ====== PRODUCTION ====== */
+document.getElementById('form-production').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  const list=DB.get('production');
+  list.push({id:uid(),date:d.date,product:d.product,qty:parseFloat(d.qty)||0,unit:d.unit,shift:d.shift,note:d.note});
+  DB.set('production',list); f.reset(); document.querySelectorAll('#prod-chips .chip').forEach(c=>c.classList.remove('sel'));
+  toast('✅ Production logged'); renderAll();
+});
+function renderProduction(){
+  const q=(document.getElementById('prod-search')||{}).value||'';
+  let list=[...DB.get('production')].sort((a,b)=>b.date.localeCompare(a.date));
+  if(q) list=list.filter(p=>p.product.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('production-table').innerHTML=list.map(p=>`
+    <tr><td>${p.date}</td><td><strong>${p.product}</strong></td><td>${p.shift||'-'}</td>
+    <td class="right">${p.qty.toLocaleString('en-IN')}</td><td>${p.unit}</td><td>${p.note||'-'}</td>
+    <td><button class="btn-danger" onclick="delItem('production','${p.id}')">Remove</button></td></tr>`)
+    .join('')||`<tr><td colspan="7" class="muted-cell">No production entries yet.</td></tr>`;
+}
+const prodSearch=document.getElementById('prod-search');
+if(prodSearch) prodSearch.addEventListener('input',renderProduction);
+
+/* ====== MATERIALS ====== */
+document.getElementById('form-material').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  const list=DB.get('materials');
+  list.push({id:uid(),name:d.name,unit:d.unit,stock:parseFloat(d.stock)||0,reorder:parseFloat(d.reorder)||0,costpu:parseFloat(d.costpu)||0});
+  DB.set('materials',list); f.reset(); toast('✅ Material added'); renderAll();
+});
+function renderMaterials(){
+  const list=DB.get('materials');
+  document.getElementById('materials-table').innerHTML=list.map(m=>{
+    const low=m.stock<=m.reorder, val=(m.stock||0)*(m.costpu||0);
+    return `<tr><td><strong>${m.name}</strong></td><td class="right">${m.stock.toLocaleString('en-IN')}</td><td>${m.unit}</td>
+      <td class="right">${inr(val)}</td>
+      <td><span class="pill ${low?'low':'ok'}">${low?'⚠ Low Stock':'✔ OK'}</span></td>
+      <td><button class="btn-danger" onclick="delItem('materials','${m.id}')">Remove</button></td></tr>`;
+  }).join('')||`<tr><td colspan="6" class="muted-cell">No materials yet.</td></tr>`;
+  const sel=document.getElementById('pur-mat');
+  sel.innerHTML='<option value="">Select material…</option>'+list.map(m=>`<option value="${m.id}">${m.name} (${m.unit})</option>`).join('');
+}
+
+/* ====== PURCHASES ====== */
+document.getElementById('form-purchase').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  if(!d.materialId) return toast('Pick a material');
+  const qty=parseFloat(d.qty)||0, rate=parseFloat(d.rate)||0;
+  const list=DB.get('purchases');
+  list.push({id:uid(),date:d.date,supplier:d.supplier,billno:d.billno,materialId:d.materialId,qty,rate,amount:qty*rate,paid:d.paid,note:d.note});
+  DB.set('purchases',list);
+  const mats=DB.get('materials'), m=mats.find(x=>x.id===d.materialId);
+  if(m){ m.stock=(m.stock||0)+qty; DB.set('materials',mats); }
+  f.reset(); toast('✅ Purchase recorded, stock updated'); renderAll();
+});
+function renderPurchases(){
+  const mats=DB.get('materials'), matMap=Object.fromEntries(mats.map(m=>[m.id,m]));
+  const list=[...DB.get('purchases')].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('purchases-table').innerHTML=list.map(p=>`
+    <tr><td>${p.date}</td><td><strong>${p.supplier}</strong></td><td style="font-size:.8rem">${p.billno||'-'}</td>
+    <td>${matMap[p.materialId]?matMap[p.materialId].name:'(removed)'}</td>
+    <td class="right">${p.qty}</td><td class="right">${inr(p.rate)}</td><td class="right"><strong>${inr(p.amount)}</strong></td>
+    <td><span class="pill ${p.paid==='paid'?'paid':'due'}">${p.paid==='paid'?'Paid':'Due'}</span></td>
+    <td><button class="btn-danger" onclick="delItem('purchases','${p.id}')">Remove</button></td></tr>`)
+    .join('')||`<tr><td colspan="9" class="muted-cell">No purchase bills yet.</td></tr>`;
+}
+
+/* ====== CUSTOMERS ====== */
+document.getElementById('form-customer').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  const list=DB.get('customers');
+  list.push({id:uid(),name:d.name,phone:d.phone,gst:d.gst,address:d.address,credit:parseFloat(d.credit)||0});
+  DB.set('customers',list); f.reset(); toast('✅ Customer added'); renderAll();
+});
+function calcCustomerBalance(custId){
+  const inv=DB.get('invoices').filter(i=>i.customerId===custId);
+  const pay=DB.get('payments').filter(p=>p.customerId===custId);
+  const totalBilled=inv.reduce((s,i)=>s+i.amount,0);
+  const totalPaid=pay.reduce((s,p)=>s+p.amount,0);
+  return{totalBilled,totalPaid,balance:totalBilled-totalPaid};
+}
+function renderCustomers(){
+  const list=DB.get('customers');
+  document.getElementById('customers-table').innerHTML=list.map(c=>{
+    const{totalBilled,totalPaid,balance}=calcCustomerBalance(c.id);
+    const cls=balance<=0?'paid':(balance<totalBilled?'partial':'due');
+    return `<tr><td><strong>${c.name}</strong></td><td>${c.phone||'-'}</td><td style="font-size:.8rem">${c.gst||'-'}</td>
+      <td style="max-width:160px;font-size:.8rem">${c.address||'-'}</td>
+      <td class="right">${c.credit?inr(c.credit):'–'}</td>
+      <td class="right">${inr(totalBilled)}</td>
+      <td class="right"><strong style="color:${balance>0?'var(--accent5)':'var(--accent3)'}">${inr(balance)}</strong></td>
+      <td><button class="btn-danger" onclick="delItem('customers','${c.id}')">Remove</button></td></tr>`;
+  }).join('')||`<tr><td colspan="8" class="muted-cell">No customers yet.</td></tr>`;
+  const sels=['inv-cust','pay-cust'];
+  sels.forEach(sid=>{ const s=document.getElementById(sid); if(s) s.innerHTML='<option value="">Select customer…</option>'+list.map(c=>`<option value="${c.id}">${c.name}</option>`).join(''); });
+}
+
+/* ====== BILLING ====== */
+document.getElementById('form-invoice').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  if(!d.customerId) return toast('Pick a customer');
+  const qty=parseFloat(d.qty)||0, rate=parseFloat(d.rate)||0, extra=parseFloat(d.extra)||0;
+  const list=DB.get('invoices');
+  list.push({id:uid(),date:d.date,invno:d.invno,customerId:d.customerId,product:d.product,qty,unit:d.unit,rate,extra,amount:qty*rate+extra,note:d.note});
+  DB.set('invoices',list); f.reset(); document.querySelectorAll('#inv-chips .chip').forEach(c=>c.classList.remove('sel'));
+  toast('✅ Invoice created'); renderAll();
+});
+function getInvPaidAmount(invId){ return DB.get('payments').filter(p=>p.invoiceId===invId).reduce((s,p)=>s+p.amount,0); }
+function renderInvoices(){
+  const custs=DB.get('customers'), custMap=Object.fromEntries(custs.map(c=>[c.id,c]));
+  const q=(document.getElementById('inv-search')||{}).value||'';
+  const filt=(document.getElementById('inv-filter')||{}).value||'';
+  let list=[...DB.get('invoices')].sort((a,b)=>b.date.localeCompare(a.date));
+  if(q) list=list.filter(i=>{const c=custMap[i.customerId]; return (c&&c.name.toLowerCase().includes(q.toLowerCase()))||i.product.toLowerCase().includes(q.toLowerCase());});
+  document.getElementById('invoices-table').innerHTML=list.map(i=>{
+    const paid=getInvPaidAmount(i.id), balance=i.amount-paid;
+    const status=balance<=0?'paid':(paid>0?'partial':'due');
+    if(filt && status!==filt) return '';
+    return `<tr>
+      <td>${i.date}</td><td style="font-size:.8rem">${i.invno||'-'}</td>
+      <td><strong>${custMap[i.customerId]?custMap[i.customerId].name:'(removed)'}</strong></td>
+      <td>${i.product}</td><td class="right">${i.qty} ${i.unit||''}</td><td class="right">${inr(i.rate)}</td>
+      <td class="right"><strong>${inr(i.amount)}</strong></td>
+      <td class="right" style="color:var(--accent3)"><strong>${inr(paid)}</strong></td>
+      <td class="right" style="color:${balance>0?'var(--accent5)':'var(--accent3)'}"><strong>${inr(Math.max(0,balance))}</strong></td>
+      <td><span class="pill ${status}">${status==='paid'?'Paid':status==='partial'?'Partial':'Due'}</span></td>
+      <td><button class="btn-danger" onclick="delItem('invoices','${i.id}')">Remove</button></td></tr>`;
+  }).join('')||`<tr><td colspan="11" class="muted-cell">No invoices found.</td></tr>`;
+}
+const invSearch=document.getElementById('inv-search'), invFilter=document.getElementById('inv-filter');
+if(invSearch) invSearch.addEventListener('input',renderInvoices);
+if(invFilter) invFilter.addEventListener('change',renderInvoices);
+
+/* ====== PAYMENTS ====== */
+document.getElementById('pay-cust').addEventListener('change',function(){
+  const custId=this.value;
+  const invs=DB.get('invoices').filter(i=>i.customerId===custId);
+  const custs=DB.get('customers'), custMap=Object.fromEntries(custs.map(c=>[c.id,c]));
+  const sel=document.getElementById('pay-inv');
+  sel.innerHTML='<option value="">General / Advance</option>'+invs.map(i=>{
+    const paid=getInvPaidAmount(i.id), bal=i.amount-paid;
+    return `<option value="${i.id}">${i.date} — ${i.product} — ${inr(i.amount)} (Due: ${inr(Math.max(0,bal))})</option>`;
+  }).join('');
+});
+document.getElementById('form-payment').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  if(!d.customerId) return toast('Pick a customer');
+  const list=DB.get('payments');
+  list.push({id:uid(),date:d.date,customerId:d.customerId,invoiceId:d.invoiceId||'',amount:parseFloat(d.amount)||0,mode:d.mode,ref:d.ref,note:d.note});
+  DB.set('payments',list); f.reset(); toast('✅ Payment recorded'); renderAll();
+});
+function renderPayments(){
+  const custs=DB.get('customers'), custMap=Object.fromEntries(custs.map(c=>[c.id,c]));
+  const invs=DB.get('invoices'), invMap=Object.fromEntries(invs.map(i=>[i.id,i]));
+  const list=[...DB.get('payments')].sort((a,b)=>b.date.localeCompare(a.date));
+  const modeIcon={cash:'💵',upi:'📱',bank:'🏦',cheque:'📄'};
+  document.getElementById('payments-table').innerHTML=list.map(p=>`
+    <tr><td>${p.date}</td><td><strong>${custMap[p.customerId]?custMap[p.customerId].name:'(removed)'}</strong></td>
+    <td style="font-size:.8rem">${p.invoiceId&&invMap[p.invoiceId]?invMap[p.invoiceId].product+' ('+invMap[p.invoiceId].date+')':'General'}</td>
+    <td>${(modeIcon[p.mode]||'')+' '+(p.mode||'-')}</td>
+    <td class="right"><strong style="color:var(--accent3)">${inr(p.amount)}</strong></td>
+    <td style="font-size:.8rem">${p.ref||'-'}</td><td>${p.note||'-'}</td>
+    <td><button class="btn-danger" onclick="delItem('payments','${p.id}')">Remove</button></td></tr>`)
+    .join('')||`<tr><td colspan="8" class="muted-cell">No payments recorded yet.</td></tr>`;
+  // Dues table
+  const allCustomers=DB.get('customers');
+  document.getElementById('dues-table').innerHTML=allCustomers.map(c=>{
+    const{totalBilled,totalPaid,balance}=calcCustomerBalance(c.id);
+    if(totalBilled===0&&totalPaid===0) return '';
+    const cls=balance<=0?'paid':(totalPaid>0?'partial':'due');
+    return `<tr><td><strong>${c.name}</strong></td><td class="right">${inr(totalBilled)}</td>
+      <td class="right" style="color:var(--accent3)">${inr(totalPaid)}</td>
+      <td class="right" style="color:${balance>0?'var(--accent5)':'var(--accent3)'}"><strong>${inr(Math.max(0,balance))}</strong></td>
+      <td><span class="pill ${cls}">${cls==='paid'?'Cleared':cls==='partial'?'Partial':'Due'}</span></td></tr>`;
+  }).join('')||`<tr><td colspan="5" class="muted-cell">No billing data yet.</td></tr>`;
+}
+
+/* ====== DASHBOARD ====== */
+function renderDashboard(){
+  const emps=DB.get('employees'), mats=DB.get('materials'), prod=DB.get('production');
+  const inv=DB.get('invoices'), pur=DB.get('purchases'), pay=DB.get('payments');
+  const month=todayISO().slice(0,7);
+  const salesMonth=inv.filter(i=>i.date&&i.date.startsWith(month)).reduce((s,i)=>s+i.amount,0);
+  const purMonth=pur.filter(p=>p.date&&p.date.startsWith(month)).reduce((s,p)=>s+p.amount,0);
+  const totalBilled=inv.reduce((s,i)=>s+i.amount,0);
+  const totalCollected=pay.reduce((s,p)=>s+p.amount,0);
+  const dueFromCust=totalBilled-totalCollected;
+  const dueToSupp=pur.filter(p=>p.paid==='due').reduce((s,p)=>s+p.amount,0);
+  const lowStock=mats.filter(m=>m.stock<=m.reorder).length;
+  document.getElementById('dash-cards').innerHTML=`
+    <div class="stat s1"><div class="icon">👷</div><div class="n">${emps.length}</div><div class="l">Employees</div></div>
+    <div class="stat s2"><div class="icon">💰</div><div class="n">${inr(salesMonth)}</div><div class="l">Sales This Month</div></div>
+    <div class="stat s3"><div class="icon">🧾</div><div class="n">${inr(purMonth)}</div><div class="l">Purchases This Month</div></div>
+    <div class="stat s4"><div class="icon">⏳</div><div class="n">${inr(dueFromCust)}</div><div class="l">Due from Customers</div></div>
+    <div class="stat s5"><div class="icon">📤</div><div class="n">${inr(dueToSupp)}</div><div class="l">Due to Suppliers</div></div>
+    <div class="stat s6"><div class="icon">⚠</div><div class="n">${lowStock}</div><div class="l">Low Stock Alerts</div></div>
+  `;
+  const recent=[
+    ...prod.map(p=>({date:p.date,icon:'⚙️',type:'Production',text:`${p.qty} ${p.unit} ${p.product}`})),
+    ...inv.map(i=>({date:i.date,icon:'🧾',type:'Invoice',text:`${i.product} — ${inr(i.amount)}`})),
+    ...pay.map(p=>({date:p.date,icon:'💳',type:'Payment',text:`Received ${inr(p.amount)}`})),
+    ...pur.map(p=>({date:p.date,icon:'📦',type:'Purchase',text:`From ${p.supplier} — ${inr(p.amount)}`}))
+  ].filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+  document.getElementById('dash-recent').innerHTML=recent.map(r=>`<tr><td style="width:110px;color:var(--muted)">${r.date}</td><td><span style="margin-right:6px">${r.icon}</span><span style="background:#EEF2FF;color:var(--accent);font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:10px;margin-right:6px">${r.type}</span></td><td>${r.text}</td></tr>`)
+    .join('')||`<tr><td colspan="3" class="muted-cell">Nothing logged yet — start adding production, invoices, or purchases.</td></tr>`;
+  const custs=DB.get('customers'), custMap=Object.fromEntries(custs.map(c=>[c.id,c]));
+  const duesRows=inv.map(i=>{
+    const paid=getInvPaidAmount(i.id), balance=i.amount-paid;
+    if(balance<=0) return '';
+    const c=custMap[i.customerId];
+    return `<tr><td><strong>${c?c.name:'(removed)'}</strong></td><td>${i.date}</td><td>${i.product}</td>
+      <td class="right">${inr(i.amount)}</td><td class="right" style="color:var(--accent3)">${inr(paid)}</td>
+      <td class="right"><strong style="color:var(--accent5)">${inr(balance)}</strong></td></tr>`;
+  }).filter(Boolean);
+  document.getElementById('dash-dues').innerHTML=duesRows.join('')||`<tr><td colspan="6" class="muted-cell">No pending dues 🎉</td></tr>`;
+}
+
+/* ====== REPORTS ====== */
+function renderReports(){
+  const att=DB.get('attendance'), emps=DB.get('employees'), prod=DB.get('production');
+  const inv=DB.get('invoices'), pur=DB.get('purchases'), pay=DB.get('payments');
+  const empMap=Object.fromEntries(emps.map(e=>[e.id,e]));
+  const years=new Set();
+  [...att,...prod,...inv,...pur,...pay].forEach(x=>{ if(x.date) years.add(x.date.slice(0,4)); });
+  years.add(new Date().getFullYear().toString());
+  const yearSel=document.getElementById('report-year');
+  const prevVal=yearSel.value;
+  const yearList=[...years].sort().reverse();
+  yearSel.innerHTML=yearList.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(prevVal&&yearList.includes(prevVal)) yearSel.value=prevVal;
+  const year=yearSel.value||yearList[0];
+  const monthly=Array.from({length:12},()=>({prod:0,sales:0,collected:0,pur:0,payroll:0}));
+  prod.filter(p=>p.date&&p.date.startsWith(year)).forEach(p=>{ monthly[+p.date.slice(5,7)-1].prod+=p.qty; });
+  inv.filter(i=>i.date&&i.date.startsWith(year)).forEach(i=>{ monthly[+i.date.slice(5,7)-1].sales+=i.amount; });
+  pay.filter(p=>p.date&&p.date.startsWith(year)).forEach(p=>{ monthly[+p.date.slice(5,7)-1].collected+=p.amount; });
+  pur.filter(p=>p.date&&p.date.startsWith(year)).forEach(p=>{ monthly[+p.date.slice(5,7)-1].pur+=p.amount; });
+  att.filter(a=>a.date&&a.date.startsWith(year)).forEach(a=>{ const emp=empMap[a.empId]; if(!emp) return; monthly[+a.date.slice(5,7)-1].payroll+=a.hours*emp.rate; });
+  const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('report-table').innerHTML=monthly.map((m,idx)=>{
+    const net=m.collected-m.pur-m.payroll;
+    return `<tr><td><strong>${mn[idx]}</strong></td><td class="right">${m.prod||'–'}</td><td class="right">${inr(m.sales)}</td><td class="right" style="color:var(--accent3)">${inr(m.collected)}</td><td class="right">${inr(m.pur)}</td><td class="right">${inr(m.payroll)}</td><td class="right"><strong style="color:${net>=0?'var(--accent3)':'var(--accent5)'}">${inr(net)}</strong></td></tr>`;
+  }).join('');
+  const totals=monthly.reduce((s,m)=>({prod:s.prod+m.prod,sales:s.sales+m.sales,collected:s.collected+m.collected,pur:s.pur+m.pur,payroll:s.payroll+m.payroll}),{prod:0,sales:0,collected:0,pur:0,payroll:0});
+  const net=totals.collected-totals.pur-totals.payroll;
+  document.getElementById('report-cards').innerHTML=`
+    <div class="stat s1"><div class="icon">⚙️</div><div class="n">${totals.prod.toLocaleString('en-IN')}</div><div class="l">Total Production (${year})</div></div>
+    <div class="stat s2"><div class="icon">🧾</div><div class="n">${inr(totals.sales)}</div><div class="l">Total Billed</div></div>
+    <div class="stat s3"><div class="icon">💳</div><div class="n">${inr(totals.collected)}</div><div class="l">Total Collected</div></div>
+    <div class="stat s4"><div class="icon">📦</div><div class="n">${inr(totals.pur)}</div><div class="l">Total Purchases</div></div>
+    <div class="stat s5"><div class="icon">👷</div><div class="n">${inr(totals.payroll)}</div><div class="l">Total Payroll</div></div>
+    <div class="stat s6"><div class="icon">📈</div><div class="n">${inr(net)}</div><div class="l">Net Estimate</div></div>
+  `;
+}
+document.getElementById('report-year').addEventListener('change',renderReports);
+
+/* ====== SETTINGS ====== */
+document.getElementById('export-btn').addEventListener('click',()=>{
+  const keys=['employees','attendance','production','materials','purchases','customers','invoices','payments'];
+  const data=Object.fromEntries(keys.map(k=>[k,DB.get(k)]));
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`vishal-polyboards-backup-${todayISO()}.json`; a.click();
+});
+document.getElementById('import-btn').addEventListener('click',()=>{
+  const file=document.getElementById('import-file').files[0];
+  if(!file) return toast('Choose a backup file first');
+  const reader=new FileReader();
+  reader.onload=()=>{ try{ const data=JSON.parse(reader.result); Object.entries(data).forEach(([k,v])=>DB.set(k,v)); toast('✅ Backup restored'); renderAll(); }catch(e){ toast('❌ Could not read that file'); } };
+  reader.readAsText(file);
+});
+document.getElementById('change-pw-btn').addEventListener('click',()=>{
+  const v=document.getElementById('new-pw').value;
+  if(!v) return toast('Enter a new password');
+  localStorage.setItem('vp_auth',v); document.getElementById('new-pw').value=''; toast('✅ Password updated');
+});
+
+/* ====== DELETE ====== */
+function delItem(key,id){
+  if(!confirm('Remove this entry?')) return;
+  const list=DB.get(key).filter(x=>x.id!==id);
+  DB.set(key,list); toast('🗑 Removed'); renderAll();
+}
+
+/* ====== RENDER ALL ====== */
+function renderAll(){
+  renderEmployees(); renderAttendance(); renderProduction(); renderMaterials();
+  renderPurchases(); renderCustomers(); renderInvoices(); renderPayments();
+  renderDashboard(); renderReports();
+}
+</script>
+</body>
+</html>
